@@ -80,13 +80,19 @@ def render() -> None:
         on_change=_on_solver_preset_change,
     )
 
+    def _on_reset_matrix() -> None:
+        set_active_model(build_network_conservation_system(get_network_by_id(DEFAULT_NETWORK_ID)))
+        clear_computed_results()
+        st.session_state["solver_preset_selector"] = "Keep Active System"
+
     c_rst, c_clr = st.columns(2, gap="medium")
     with c_rst:
-        if st.button("Reset Matrix to Default", key="solver_reset_btn", width="stretch"):
-            set_active_model(build_network_conservation_system(get_network_by_id(DEFAULT_NETWORK_ID)))
-            clear_computed_results()
-            st.session_state["solver_preset_selector"] = "Keep Active System"
-            st.rerun()
+        st.button(
+            "Reset Matrix to Default",
+            key="solver_reset_btn",
+            width="stretch",
+            on_click=_on_reset_matrix,
+        )
     with c_clr:
         if st.button("Clear Computed Results", key="solver_clear_btn", width="stretch"):
             clear_computed_results()
