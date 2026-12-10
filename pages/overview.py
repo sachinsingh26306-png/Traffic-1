@@ -67,7 +67,12 @@ def render() -> None:
             fig,
             width="stretch",
             key="overview_network_preview",
-            config={"displayModeBar": False},
+            config={
+                "scrollZoom": True,
+                "displayModeBar": True,
+                "displaylogo": False,
+                "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+            },
         )
 
     with col_flows:

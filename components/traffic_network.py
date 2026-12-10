@@ -260,8 +260,9 @@ def build_network_figure(
     fig.update_layout(
         paper_bgcolor="rgba(255,255,255,0)",
         plot_bgcolor="#FFFDFB",
-        height=400 if compact else 520,
+        height=400 if compact else 560,
         margin=dict(l=16, r=16, t=46, b=16),
+        dragmode="pan",
         hovermode="closest",
         annotations=annotations,
         xaxis=dict(

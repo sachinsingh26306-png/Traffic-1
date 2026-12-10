@@ -77,7 +77,12 @@ def render() -> None:
             fig,
             width="stretch",
             key="network_full_graph",
-            config={"displayModeBar": False},
+            config={
+                "scrollZoom": True,
+                "displayModeBar": True,
+                "displaylogo": False,
+                "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+            },
         )
 
     with col_legend:
