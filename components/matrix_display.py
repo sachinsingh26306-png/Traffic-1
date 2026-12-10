@@ -56,13 +56,46 @@ def render_ax_equals_b(model: LinearSystemModel) -> None:
     )
     st.caption(rc.rule_caption)
 
-    # Feature 2: Condition Number κ(A) & Stability Indicator
-    cond_badge = render_badge(f"κ(A) = {cond.formatted_value} · {cond.stability_label}", cond.tone)
-    render_clean_html(f"<div style='margin: 0.25rem 0 0.35rem 0;'>{cond_badge}</div>")
-    st.caption(cond.tooltip)
+    # Features 2 & 3: Balanced 2-column diagnostic cards
+    col_cond, col_dom = st.columns(2, gap="medium")
+    with col_cond:
+        cond_badge = render_badge(f"κ(A) = {cond.formatted_value} · {cond.stability_label}", cond.tone)
+        render_clean_html(
+            f"""
+            <div class="t1-card" style="min-height: 112px;">
+                <div class="t1-card-title">Numerical Conditioning</div>
+                <div style="margin: 0.3rem 0 0.45rem 0;">{cond_badge}</div>
+                <p class="t1-card-text" style="font-size: 0.8rem;">{cond.tooltip}</p>
+            </div>
+            """
+        )
 
-    # Feature 3: Diagonal Dominance Check (for Iterative Methods)
-    render_diagonal_dominance_panel(dom, expanded=False)
+    with col_dom:
+        dom_badge = render_badge(dom.badge_label, dom.tone)
+        render_clean_html(
+            f"""
+            <div class="t1-card" style="min-height: 112px;">
+                <div class="t1-card-title">Iterative Convergence Check</div>
+                <div style="margin: 0.3rem 0 0.45rem 0;">{dom_badge}</div>
+                <p class="t1-card-text" style="font-size: 0.8rem;">Applies to Jacobi &amp; Gauss-Seidel iterative methods.</p>
+            </div>
+            """
+        )
+
+    if dom.applicable and dom.rows:
+        with st.expander("Inspect Row-by-Row Diagonal Dominance", expanded=False):
+            df_dom = pd.DataFrame(
+                [
+                    {
+                        "Row": f"R{r.row_index}",
+                        "|a_ii|": round(r.diag_abs, 4),
+                        "Sum of Off-Diagonals": round(r.off_diag_sum, 4),
+                        "Status": r.status,
+                    }
+                    for r in dom.rows
+                ]
+            )
+            st.dataframe(df_dom, width="stretch", hide_index=True)
 
     # Symbolic LaTeX equation AX = B
     st.markdown("#### Matrix Equation  $AX = B$")
