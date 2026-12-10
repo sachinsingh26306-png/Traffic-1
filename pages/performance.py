@@ -257,7 +257,7 @@ def render() -> None:
                 xaxis=dict(tickfont=dict(color="#49372F", size=11), linecolor="#EFE3DA"),
                 yaxis=dict(title="Time (ms)", gridcolor="#EFE3DA", tickfont=dict(color="#755C50")),
             )
-            st.plotly_chart(fig_time, width="stretch", key="perf_time_chart", config={"displayModeBar": False})
+            st.plotly_chart(fig_time, width="stretch", key="perf_time_chart", config={"displayModeBar": True, "displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"]})
             st.caption("Execution times depend on matrix size, Python overhead, and hardware.")
 
         with c2:
@@ -287,7 +287,7 @@ def render() -> None:
                     xaxis=dict(tickfont=dict(color="#49372F", size=11), linecolor="#EFE3DA"),
                     yaxis=dict(title="||AX − B||₂", gridcolor="#EFE3DA", tickfont=dict(color="#755C50")),
                 )
-                st.plotly_chart(fig_res, width="stretch", key="perf_res_chart", config={"displayModeBar": False})
+                st.plotly_chart(fig_res, width="stretch", key="perf_res_chart", config={"displayModeBar": True, "displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"]})
                 st.caption("Residual accuracy measures equation fit (||AX − B||₂), distinct from iterative convergence.")
             else:
                 st.info("No residual norms available because this system has no unique solution.")
@@ -317,7 +317,7 @@ def render() -> None:
                 yaxis=dict(title="Estimated Flow (veh/hr)", gridcolor="#EFE3DA", tickfont=dict(color="#755C50")),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
             )
-            st.plotly_chart(fig_sol, width="stretch", key="perf_sol_grouped_chart", config={"displayModeBar": False})
+            st.plotly_chart(fig_sol, width="stretch", key="perf_sol_grouped_chart", config={"displayModeBar": True, "displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"]})
         else:
             st.info("No applicable algorithm produced a unique solution for this system.")
 
@@ -351,7 +351,7 @@ def render() -> None:
                 yaxis=dict(title="Residual Norm (Log Scale)", type="log", gridcolor="#EFE3DA", tickfont=dict(color="#755C50")),
                 legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1.0),
             )
-            st.plotly_chart(fig_conv, width="stretch", key="perf_conv_chart", config={"displayModeBar": False})
+            st.plotly_chart(fig_conv, width="stretch", key="perf_conv_chart", config={"displayModeBar": True, "displaylogo": False, "modeBarButtonsToRemove": ["lasso2d", "select2d"]})
 
             for key in ["jacobi", "gauss_seidel"]:
                 res = results.get(key)

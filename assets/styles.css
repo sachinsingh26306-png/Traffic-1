@@ -439,6 +439,28 @@ p, li, span, label {
     overflow: hidden;
 }
 
+/* Tabs & Expanders Polish */
+[data-baseweb="tab-list"] {
+    gap: 0.35rem;
+    border-bottom: 1px solid var(--border-warm);
+}
+
+[data-baseweb="tab"] {
+    color: var(--text-secondary) !important;
+    font-weight: 500 !important;
+}
+
+[data-baseweb="tab"][aria-selected="true"] {
+    color: var(--terracotta) !important;
+    font-weight: 600 !important;
+}
+
+[data-testid="stExpander"] {
+    background: var(--bg-card);
+    border: 1px solid var(--border-warm) !important;
+    border-radius: 10px !important;
+}
+
 /* Generous Section Divider */
 .t1-divider {
     height: 1px;

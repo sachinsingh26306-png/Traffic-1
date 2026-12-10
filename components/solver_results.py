@@ -207,7 +207,11 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
                     fig,
                     width="stretch",
                     key=f"conv_{result.algorithm_key}",
-                    config={"displayModeBar": False},
+                    config={
+                        "displayModeBar": True,
+                        "displaylogo": False,
+                        "modeBarButtonsToRemove": ["lasso2d", "select2d"],
+                    },
                 )
         return
 
