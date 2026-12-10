@@ -34,8 +34,8 @@ def render() -> None:
     mode = st.radio(
         "Select Linear System Source",
         options=[
-            "Simplified Educational Measurement Model (Default 3×3)",
             "Active Traffic Network Conservation System",
+            "Simplified Educational Measurement Model (3×3)",
             "Diagonally Dominant Educational Preset (3×3)",
             "Custom Matrix Input (User-Defined AX = B)",
         ],
@@ -45,7 +45,7 @@ def render() -> None:
 
     active_model = None
 
-    if mode == "Simplified Educational Measurement Model (Default 3×3)":
+    if mode == "Simplified Educational Measurement Model (3×3)":
         active_model = get_educational_matrix_model()
         st.caption(
             "Simplified educational measurement model with unique solution (x = 80, y = 70, z = 60)."

@@ -13,6 +13,15 @@ from core.diagnostics import DiagonalDominanceResult
 ASSETS_CSS_PATH = Path(__file__).resolve().parent.parent / "assets" / "styles.css"
 
 
+def render_clean_html(raw_html: str) -> None:
+    """
+    Strip leading indentation and empty lines from HTML blocks so Streamlit's
+    CommonMark parser never misinterprets indented tags as <pre><code> blocks.
+    """
+    cleaned = "\n".join(line.lstrip() for line in raw_html.splitlines() if line.strip())
+    st.markdown(cleaned, unsafe_allow_html=True)
+
+
 def load_custom_css() -> None:
     """Inject the Traffic1 Peach Atelier CSS stylesheet once per render."""
     if ASSETS_CSS_PATH.exists():
@@ -36,7 +45,7 @@ def render_page_hero(
             "</div>"
         )
 
-    st.markdown(
+    render_clean_html(
         f"""
         <div class="t1-hero">
             <div class="t1-hero-top">
@@ -46,8 +55,7 @@ def render_page_hero(
             <h1 class="t1-hero-title">{title}</h1>
             <p class="t1-hero-subtitle">{subtitle}</p>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
@@ -59,7 +67,7 @@ def render_kpi_card(
 ) -> None:
     """
     Render a clean white KPI card with warm border.
-    tone: 'default' (#49372F), 'accent' (#C9785B), or 'sage' (#829681).
+    tone: 'default' (#49372F), 'accent' (#C9785B), or 'sage' (#6E856D).
     """
     cls_map = {
         "default": "t1-kpi-value",
@@ -67,42 +75,40 @@ def render_kpi_card(
         "sage": "t1-kpi-value t1-kpi-sage",
     }
     value_cls = cls_map.get(tone, "t1-kpi-value")
-    st.markdown(
+    render_clean_html(
         f"""
         <div class="t1-kpi-card">
             <div class="t1-kpi-label">{label}</div>
             <div class="{value_cls}">{value}</div>
             <div class="t1-kpi-meta">{meta}</div>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
-def render_info_card(title: str, body: str) -> None:
+def render_info_card(title: str, body: str, min_height: Optional[int] = None) -> None:
     """Render a crisp white content card with warm subtle border."""
-    st.markdown(
+    style_attr = f' style="min-height: {min_height}px;"' if min_height else ""
+    render_clean_html(
         f"""
-        <div class="t1-card">
+        <div class="t1-card"{style_attr}>
             <div class="t1-card-title">{title}</div>
             <p class="t1-card-text">{body}</p>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
 
 
 def render_badge(text: str, tone: str = "neutral") -> str:
-    """Return HTML for a compact Peach Atelier diagnostic badge."""
+    """Return single-line HTML for a compact Peach Atelier diagnostic badge."""
     cls = f"t1-badge t1-badge-{tone}" if tone in ("sage", "peach", "terracotta", "neutral") else "t1-badge t1-badge-neutral"
     return f'<span class="{cls}">{text}</span>'
 
 
 def render_diagonal_dominance_panel(dom: DiagonalDominanceResult, expanded: bool = False) -> None:
     """Render compact diagonal dominance status badge with collapsible row-by-row table."""
-    st.markdown(
-        f"<div style='margin: 0.35rem 0 0.55rem 0;'>{render_badge(dom.badge_label, dom.tone)}</div>",
-        unsafe_allow_html=True,
+    render_clean_html(
+        f"<div style='margin: 0.35rem 0 0.55rem 0;'>{render_badge(dom.badge_label, dom.tone)}</div>"
     )
     if dom.applicable and dom.rows:
         with st.expander("Inspect Row-by-Row Diagonal Dominance", expanded=expanded):

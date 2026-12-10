@@ -6,7 +6,7 @@ Clean 2-column grids for high readability and zero visual crowding.
 import streamlit as st
 
 from components.sidebar import navigate_to
-from components.ui_components import render_kpi_card
+from components.ui_components import render_clean_html, render_kpi_card
 from core.traffic_model import TrafficNetwork
 
 
@@ -78,14 +78,13 @@ def render_quick_access_cards() -> None:
         cols = st.columns(2, gap="medium")
         for col, (title, desc, target_page, btn_label) in zip(cols, cards[row_start : row_start + 2]):
             with col:
-                st.markdown(
+                render_clean_html(
                     f"""
                     <div class="t1-card" style="min-height: 112px;">
                         <div class="t1-card-title">{title}</div>
                         <p class="t1-card-text">{desc}</p>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
                 if st.button(btn_label, key=f"quick_{target_page}", width="stretch"):
                     navigate_to(target_page)

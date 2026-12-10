@@ -10,7 +10,13 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from algorithms import SolverResult
-from components.ui_components import render_badge, render_divider, render_info_card, render_kpi_card
+from components.ui_components import (
+    render_badge,
+    render_clean_html,
+    render_divider,
+    render_info_card,
+    render_kpi_card,
+)
 from core.diagnostics import analyze_physical_feasibility
 
 
@@ -83,10 +89,19 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
                 if result.residual_vector and idx < len(result.residual_vector)
                 else "—"
             )
+            if val < -1e-6:
+                load_label = "Reverse / Infeasible"
+            elif val < 200:
+                load_label = "Light Flow"
+            elif val <= 350:
+                load_label = "Moderate Flow"
+            else:
+                load_label = "High Volume"
             sol_rows.append(
                 {
                     "Road Variable": var_name,
-                    "Estimated Flow": round(val, 4),
+                    "Estimated Flow (veh/hr)": round(val, 2),
+                    "Traffic Load": load_label,
                     "Residual (AX − B)_i": res_i,
                 }
             )
@@ -96,9 +111,8 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
         feasibility = analyze_physical_feasibility(result.solution, variables)
         if feasibility is not None:
             if feasibility.is_feasible:
-                st.markdown(
-                    f"<div style='margin-top: 0.45rem;'>{render_badge(feasibility.summary_text, 'sage')}</div>",
-                    unsafe_allow_html=True,
+                render_clean_html(
+                    f"<div style='margin-top: 0.45rem;'>{render_badge(feasibility.summary_text, 'sage')}</div>"
                 )
             else:
                 st.warning(feasibility.summary_text)
@@ -113,7 +127,7 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
         sys_kind = "Homogeneous (AX = 0)" if cls.is_homogeneous else "Non-Homogeneous (AX = B)"
         cond_str = f"{cls.condition_number:.3e}" if cls.condition_number is not None else "N/A"
         with st.expander(f"System Classification: {cls.classification_label}", expanded=False):
-            st.markdown(
+            render_clean_html(
                 f"""
                 <div class="t1-status-strip">
                     <span class="t1-status-item">Type: <strong>{sys_kind}</strong></span>
@@ -121,8 +135,7 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
                     <span class="t1-status-item">Rank: <strong>rank(A) = {cls.rank_a}</strong>, rank([A|B]) = {cls.rank_augmented}</span>
                     <span class="t1-status-item">cond(A): <strong>{cond_str}</strong></span>
                 </div>
-                """,
-                unsafe_allow_html=True,
+                """
             )
             st.write(cls.explanation)
 
@@ -206,7 +219,7 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
                 st.dataframe(_matrix_df(result.initial_augmented, variables, has_rhs=True), width="stretch")
 
             for idx, step in enumerate(result.steps, start=1):
-                st.markdown(
+                render_clean_html(
                     f"""
                     <div class="t1-step-card">
                         <div class="t1-card-title">Step {idx}: {step['title']}</div>
@@ -216,8 +229,7 @@ def render_solver_result(result: SolverResult, variables: List[str]) -> None:
                             {step['description']}
                         </p>
                     </div>
-                    """,
-                    unsafe_allow_html=True,
+                    """
                 )
                 has_rhs = len(step["matrix"][0]) == len(variables) + 1
                 st.dataframe(_matrix_df(step["matrix"], variables, has_rhs=has_rhs), width="stretch")

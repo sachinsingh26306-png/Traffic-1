@@ -20,20 +20,46 @@ def render() -> None:
         ),
     )
 
-    col_meta1, col_meta2, col_meta3 = st.columns(3)
+    col_meta1, col_meta2, col_meta3 = st.columns(3, gap="medium")
     with col_meta1:
-        render_info_card("Academic Subject", "Linear Algebra Essentials")
+        render_info_card("Academic Subject", "Linear Algebra Essentials", min_height=110)
     with col_meta2:
-        render_info_card("Curriculum Module", "Module 5 — Systems of Linear Equations")
+        render_info_card("Curriculum Module", "Module 5 — Systems of Linear Equations", min_height=110)
     with col_meta3:
-        render_info_card("Project Scope", "Educational Simulation (No Live CCTV / GPS)")
+        render_info_card("Project Scope", "Educational Traffic-Flow Simulation (No Live CCTV / GPS)", min_height=110)
 
     render_divider()
 
     # Educational Mode Tabs
-    tab_concepts, tab_algos, tab_stack = st.tabs(
-        ["Module 5 Core Concepts", "Five Numerical Algorithms", "Objectives & Tech Stack"]
+    tab_realworld, tab_concepts, tab_algos, tab_stack = st.tabs(
+        ["Real-World Traffic Usefulness", "Module 5 Core Concepts", "Five Numerical Algorithms", "Objectives & Tech Stack"]
     )
+
+    with tab_realworld:
+        st.subheader("How Traffic1 Applies to Real-World Traffic Engineering")
+        rw1, rw2 = st.columns(2, gap="medium")
+        with rw1:
+            render_info_card(
+                "1. Estimating Unmonitored Streets (Sensor Cost Reduction)",
+                "Installing inductive loops or cameras on every city street is expensive. Measuring key entry/exit points lets engineers calculate unknown internal street volumes via conservation at intersections.",
+                min_height=145,
+            )
+            render_info_card(
+                "2. Detecting Faulty or Broken Counters",
+                "If a road sensor malfunctions or drifts, incoming and outgoing sums contradict each other (rank(A) < rank([A|B])). Traffic1 detects this inconsistency instead of returning wrong estimates.",
+                min_height=145,
+            )
+        with rw2:
+            render_info_card(
+                "3. Planning Signal Timing & Highway Ramps",
+                "Knowing hourly volume on unmonitored exit ramps and side streets helps planners tune traffic light green phases and identify congested corridors.",
+                min_height=145,
+            )
+            render_info_card(
+                "4. Identifying Missing Sensor Locations",
+                "When a network yields Infinitely Many Solutions (e.g., Metro-4 Closed Grid), Linear Algebra reveals exactly how many additional road counters are needed to make flows uniquely observable.",
+                min_height=145,
+            )
 
     with tab_concepts:
         st.subheader("Module 5 Mathematical Concepts")

@@ -13,7 +13,7 @@ import numpy as np
 from core.matrix_builder import LinearSystemModel, build_linear_system, build_network_conservation_system
 from core.traffic_model import Intersection, RoadSegment, TrafficNetwork
 
-DEFAULT_NETWORK_ID = "metro_4_grid"
+DEFAULT_NETWORK_ID = "downtown_sector"
 
 
 @dataclass(frozen=True)
@@ -29,27 +29,63 @@ class EducationalScenario:
 
 
 def get_demo_networks() -> Dict[str, TrafficNetwork]:
-    """Return dictionary of predefined educational road networks."""
+    """Return dictionary of predefined educational road networks with spacious layouts."""
 
-    metro_4 = TrafficNetwork(
-        id="metro_4_grid",
-        name="Metro-4 Urban Grid",
-        subtitle="4-Intersection Directed Urban Block (Default Demo)",
+    # 1. Solvable 4x4 Real-World Style Sector (Default)
+    downtown_sector = TrafficNetwork(
+        id="downtown_sector",
+        name="Downtown Arterial Sector",
+        subtitle="Solvable 4-Intersection Urban Zone (6 Sensors → 4 Estimated Roads)",
         description=(
-            "A simplified 4-intersection one-way urban block with 6 known boundary "
-            "measurements and 4 unknown internal corridor flows (x1-x4)."
+            "A 4-intersection downtown arterial sector with 6 active traffic sensors and "
+            "4 unmonitored road links (x1–x4), forming a uniquely solvable 4×4 system."
         ),
         intersections=[
-            Intersection("I1", "Intersection I1 (NW)", 1.0, 2.0, is_external=False, description="North-West Junction"),
-            Intersection("I2", "Intersection I2 (NE)", 3.0, 2.0, is_external=False, description="North-East Junction"),
-            Intersection("I3", "Intersection I3 (SW)", 1.0, 0.5, is_external=False, description="South-West Junction"),
-            Intersection("I4", "Intersection I4 (SE)", 3.0, 0.5, is_external=False, description="South-East Junction"),
-            Intersection("E_W1", "West Entry", -0.2, 2.0, is_external=True),
-            Intersection("E_N2", "North Entry", 3.0, 3.0, is_external=True),
-            Intersection("E_E2", "East Exit", 4.2, 2.0, is_external=True),
-            Intersection("E_W3", "SW Entry", -0.2, 0.5, is_external=True),
-            Intersection("E_S3", "South Exit", 1.0, -0.5, is_external=True),
-            Intersection("E_E4", "SE Exit", 4.2, 0.5, is_external=True),
+            Intersection("I1", "Main & 1st (I1)", 1.5, 3.0, is_external=False, description="Main St & 1st Ave"),
+            Intersection("I2", "Main & 2nd (I2)", 4.5, 3.0, is_external=False, description="Main St & 2nd Ave"),
+            Intersection("I3", "Oak & 1st (I3)", 1.5, 0.8, is_external=False, description="Oak St & 1st Ave"),
+            Intersection("I4", "Oak & 2nd (I4)", 4.5, 0.8, is_external=False, description="Oak St & 2nd Ave"),
+            Intersection("E_W1", "West Entry", -0.5, 3.0, is_external=True),
+            Intersection("E_N2", "North Entry", 4.5, 4.6, is_external=True),
+            Intersection("E_E2", "East Exit", 6.5, 3.0, is_external=True),
+            Intersection("E_W3", "SW Entry", -0.5, 0.8, is_external=True),
+            Intersection("E_S3", "South Exit", 1.5, -0.8, is_external=True),
+            Intersection("E_HWY", "Hwy 4 Exit", 6.5, 0.8, is_external=True),
+        ],
+        road_segments=[
+            RoadSegment("R1", "Main St Eastbound (I1 -> I2)", "I1", "I2", is_known=False, flow_variable="x1"),
+            RoadSegment("R2", "2nd Ave Southbound (I2 -> I4)", "I2", "I4", is_known=False, flow_variable="x2"),
+            RoadSegment("R3", "Oak St Eastbound (I3 -> I4)", "I3", "I4", is_known=False, flow_variable="x3"),
+            RoadSegment("R4", "Highway 4 Exit Ramp (I4 -> Hwy)", "I4", "E_HWY", is_known=False, flow_variable="x4"),
+            RoadSegment("M1", "West Approach -> I1", "E_W1", "I1", is_known=True, measured_flow=450.0),
+            RoadSegment("M2", "1st Ave Counter (I1 -> I3)", "I1", "I3", is_known=True, measured_flow=200.0),
+            RoadSegment("M3", "North Approach -> I2", "E_N2", "I2", is_known=True, measured_flow=160.0),
+            RoadSegment("M4", "I2 -> East Exit", "I2", "E_E2", is_known=True, measured_flow=190.0),
+            RoadSegment("M5", "SW Approach -> I3", "E_W3", "I3", is_known=True, measured_flow=180.0),
+            RoadSegment("M6", "I3 -> South Exit", "I3", "E_S3", is_known=True, measured_flow=140.0),
+        ],
+    )
+
+    # 2. Classic Underdetermined Closed 4-Corner Loop
+    metro_4 = TrafficNetwork(
+        id="metro_4_grid",
+        name="Metro-4 Closed Grid",
+        subtitle="Underdetermined 4-Intersection Block (Rank 3 < 4 Unknowns)",
+        description=(
+            "A classic 4-intersection closed block with only boundary counters. "
+            "Demonstrates why closed loops have 1 free variable unless an internal sensor is added."
+        ),
+        intersections=[
+            Intersection("I1", "Intersection I1 (NW)", 1.5, 3.0, is_external=False, description="North-West Junction"),
+            Intersection("I2", "Intersection I2 (NE)", 4.5, 3.0, is_external=False, description="North-East Junction"),
+            Intersection("I3", "Intersection I3 (SW)", 1.5, 0.8, is_external=False, description="South-West Junction"),
+            Intersection("I4", "Intersection I4 (SE)", 4.5, 0.8, is_external=False, description="South-East Junction"),
+            Intersection("E_W1", "West Entry", -0.5, 3.0, is_external=True),
+            Intersection("E_N2", "North Entry", 4.5, 4.6, is_external=True),
+            Intersection("E_E2", "East Exit", 6.5, 3.0, is_external=True),
+            Intersection("E_W3", "SW Entry", -0.5, 0.8, is_external=True),
+            Intersection("E_S3", "South Exit", 1.5, -0.8, is_external=True),
+            Intersection("E_E4", "SE Exit", 6.5, 0.8, is_external=True),
         ],
         road_segments=[
             RoadSegment("R1", "North Avenue (I1 -> I2)", "I1", "I2", is_known=False, flow_variable="x1"),
@@ -74,13 +110,13 @@ def get_demo_networks() -> Dict[str, TrafficNetwork]:
             "conservation with 3 unknown internal arcs and 4 boundary measurements."
         ),
         intersections=[
-            Intersection("I1", "Intersection I1 (North)", 2.0, 2.5, is_external=False, description="North Hub"),
-            Intersection("I2", "Intersection I2 (SW)", 0.8, 0.7, is_external=False, description="South-West Hub"),
-            Intersection("I3", "Intersection I3 (SE)", 3.2, 0.7, is_external=False, description="South-East Hub"),
-            Intersection("E_N", "North Entry", 2.0, 3.5, is_external=True),
-            Intersection("E_SW", "SW Exit", -0.3, 0.3, is_external=True),
-            Intersection("E_SE_IN", "East Entry", 4.3, 1.3, is_external=True),
-            Intersection("E_SE_OUT", "SE Exit", 4.3, 0.1, is_external=True),
+            Intersection("I1", "Intersection I1 (North)", 3.0, 3.6, is_external=False, description="North Hub"),
+            Intersection("I2", "Intersection I2 (SW)", 1.2, 0.8, is_external=False, description="South-West Hub"),
+            Intersection("I3", "Intersection I3 (SE)", 4.8, 0.8, is_external=False, description="South-East Hub"),
+            Intersection("E_N", "North Entry", 3.0, 5.2, is_external=True),
+            Intersection("E_SW", "SW Exit", -0.6, 0.2, is_external=True),
+            Intersection("E_SE_IN", "East Entry", 6.6, 1.8, is_external=True),
+            Intersection("E_SE_OUT", "SE Exit", 6.6, -0.2, is_external=True),
         ],
         road_segments=[
             RoadSegment("R1", "NW Link (I1 -> I2)", "I1", "I2", is_known=False, flow_variable="x1"),
@@ -102,25 +138,25 @@ def get_demo_networks() -> Dict[str, TrafficNetwork]:
             "6 unknown internal flows (x1-x6), and 6 boundary measurements."
         ),
         intersections=[
-            Intersection("I1", "Intersection I1 (West Gate)", 0.6, 1.5, is_external=False),
-            Intersection("I2", "Intersection I2 (North Plaza)", 2.0, 2.5, is_external=False),
-            Intersection("I3", "Intersection I3 (Central)", 3.2, 1.5, is_external=False),
-            Intersection("I4", "Intersection I4 (South Lab)", 2.0, 0.5, is_external=False),
-            Intersection("I5", "Intersection I5 (East Gate)", 4.5, 1.5, is_external=False),
-            Intersection("E1", "West Entry", -0.6, 1.5, is_external=True),
-            Intersection("E2", "North Entry", 1.5, 3.4, is_external=True),
-            Intersection("E3", "NE Exit", 2.7, 3.4, is_external=True),
-            Intersection("E4", "Central North Exit", 3.2, 2.7, is_external=True),
-            Intersection("E5", "South Entry", 2.0, -0.5, is_external=True),
-            Intersection("E6", "East Exit", 5.7, 1.5, is_external=True),
+            Intersection("I1", "West Gate (I1)", 1.0, 2.2, is_external=False),
+            Intersection("I2", "North Plaza (I2)", 3.0, 3.6, is_external=False),
+            Intersection("I3", "Central Hub (I3)", 4.8, 2.2, is_external=False),
+            Intersection("I4", "South Lab (I4)", 3.0, 0.8, is_external=False),
+            Intersection("I5", "East Gate (I5)", 6.8, 2.2, is_external=False),
+            Intersection("E1", "West Entry", -1.0, 2.2, is_external=True),
+            Intersection("E2", "North Entry", 2.0, 5.0, is_external=True),
+            Intersection("E3", "NE Exit", 4.0, 5.0, is_external=True),
+            Intersection("E4", "Central Exit", 4.8, 4.0, is_external=True),
+            Intersection("E5", "South Entry", 3.0, -0.8, is_external=True),
+            Intersection("E6", "East Exit", 8.8, 2.2, is_external=True),
         ],
         road_segments=[
-            RoadSegment("R1", "North-West Connector (I1 -> I2)", "I1", "I2", is_known=False, flow_variable="x1"),
-            RoadSegment("R2", "South-West Connector (I1 -> I4)", "I1", "I4", is_known=False, flow_variable="x2"),
-            RoadSegment("R3", "Upper Mid Avenue (I2 -> I3)", "I2", "I3", is_known=False, flow_variable="x3"),
-            RoadSegment("R4", "Cross Campus Link (I4 -> I3)", "I4", "I3", is_known=False, flow_variable="x4"),
-            RoadSegment("R5", "Main Eastbound (I3 -> I5)", "I3", "I5", is_known=False, flow_variable="x5"),
-            RoadSegment("R6", "Lower Eastbound (I4 -> I5)", "I4", "I5", is_known=False, flow_variable="x6"),
+            RoadSegment("R1", "NW Connector (I1 -> I2)", "I1", "I2", is_known=False, flow_variable="x1"),
+            RoadSegment("R2", "SW Connector (I1 -> I4)", "I1", "I4", is_known=False, flow_variable="x2"),
+            RoadSegment("R3", "Upper Ave (I2 -> I3)", "I2", "I3", is_known=False, flow_variable="x3"),
+            RoadSegment("R4", "Cross Link (I4 -> I3)", "I4", "I3", is_known=False, flow_variable="x4"),
+            RoadSegment("R5", "Main East (I3 -> I5)", "I3", "I5", is_known=False, flow_variable="x5"),
+            RoadSegment("R6", "Lower East (I4 -> I5)", "I4", "I5", is_known=False, flow_variable="x6"),
             RoadSegment("M1", "West Entry -> I1", "E1", "I1", is_known=True, measured_flow=250.0),
             RoadSegment("M2", "North Entry -> I2", "E2", "I2", is_known=True, measured_flow=120.0),
             RoadSegment("M3", "I2 -> NE Exit", "I2", "E3", is_known=True, measured_flow=100.0),
@@ -131,6 +167,7 @@ def get_demo_networks() -> Dict[str, TrafficNetwork]:
     )
 
     return {
+        downtown_sector.id: downtown_sector,
         metro_4.id: metro_4,
         triangular_loop.id: triangular_loop,
         campus_corridor.id: campus_corridor,
@@ -203,7 +240,8 @@ def get_diagonally_dominant_preset() -> LinearSystemModel:
 
 
 def get_educational_scenarios() -> Dict[str, EducationalScenario]:
-    """Return all 6 mathematically validated Module 5 educational scenarios."""
+    """Return all 6 mathematically validated Module 5 educational scenarios + Downtown Sector."""
+    downtown_model = build_network_conservation_system(get_network_by_id("downtown_sector"))
     unique_model = get_educational_matrix_model()
     iter_conv_model = get_diagonally_dominant_preset()
 
@@ -264,6 +302,20 @@ def get_educational_scenarios() -> Dict[str, EducationalScenario]:
 
     scenarios = [
         EducationalScenario(
+            id="downtown_4x4",
+            name="0. Downtown Arterial Sector (Real-World 4×4 Solvable Network)",
+            category="Unique Solution · All 5 Solvers Succeed",
+            traffic_context=(
+                "City engineers place 6 counters on boundaries and 1st Ave, then estimate "
+                "4 unmonitored roads (Main St, 2nd Ave, Oak St, Highway 4 Exit Ramp)."
+            ),
+            what_to_observe=(
+                "Full rank (4 × 4, κ(A) ≈ 3.7). All 5 solvers compute exact hourly volumes: "
+                "x1 = 250, x2 = 220, x3 = 240, x4 = 460 veh/hr."
+            ),
+            model=downtown_model,
+        ),
+        EducationalScenario(
             id="unique_measurement",
             name="1. Unique Solution (Simplified Measurement Model)",
             category="Unique Solution · Non-Homogeneous",
@@ -287,23 +339,23 @@ def get_educational_scenarios() -> Dict[str, EducationalScenario]:
         ),
         EducationalScenario(
             id="infinite_metro4",
-            name="3. Infinitely Many Solutions (Metro-4 Conservation)",
+            name="3. Infinitely Many Solutions (Metro-4 Closed Grid)",
             category="Underdetermined · Flow Conservation",
             traffic_context="Metro-4 Urban Grid with 4 intersections, 4 internal unknowns, and 6 boundary sensors.",
             what_to_observe=(
                 "Flow conservation yields 4 equations with rank = 3 < 4 unknowns (1 free variable). "
-                "Shows why additional internal sensors are needed for a unique solution."
+                "Shows why adding 1 internal sensor (like Downtown Sector) yields a unique solution."
             ),
             model=infinite_model,
         ),
         EducationalScenario(
             id="inconsistent_sensors",
-            name="4. Inconsistent System (Conflicting Measurements)",
+            name="4. Inconsistent System (Faulty Sensor Detection)",
             category="Inconsistent · No Solution",
-            traffic_context="Two corridor equations state x1 + x2 = 120 and x1 + x2 = 160.",
+            traffic_context="Upstream sensor reads 120 veh/hr while downstream sensor on the same link reads 160 veh/hr.",
             what_to_observe=(
-                "rank(A) = 1 < rank([A|B]) = 2. All solvers correctly refuse to return a fake "
-                "answer and classify the system as INCONSISTENT."
+                "rank(A) = 1 < rank([A|B]) = 2. Proves a hardware fault or unmodeled side street; "
+                "solvers flag INCONSISTENT instead of outputting wrong numbers."
             ),
             model=inconsistent_model,
         ),

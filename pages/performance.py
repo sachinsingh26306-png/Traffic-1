@@ -1,6 +1,6 @@
 """
 Page 5: Advanced Analytics & Multi-Algorithm Comparison (Peach Atelier).
-Organized with clean tabs for zero visual overwhelm while preserving every chart & metric.
+Auto-populates real computed metrics on first load and fixes Iterative status labels.
 """
 
 from typing import Dict
@@ -18,15 +18,20 @@ from components.ui_components import (
     render_page_hero,
 )
 from core.exporter import build_comparison_csv, build_markdown_report
+from core.matrix_builder import build_network_conservation_system
 from core.state import clear_computed_results, set_active_model, store_estimated_network_flows
 from core.validation import classify_linear_system
-from data.sample_data import get_educational_matrix_model, get_educational_scenarios
+from data.sample_data import (
+    DEFAULT_NETWORK_ID,
+    get_educational_scenarios,
+    get_network_by_id,
+)
 
 
 def render() -> None:
     """Render the Performance Analysis & Multi-Algorithm Comparison page."""
     if "active_linear_model" not in st.session_state or st.session_state["active_linear_model"] is None:
-        set_active_model(get_educational_matrix_model())
+        set_active_model(build_network_conservation_system(get_network_by_id(DEFAULT_NETWORK_ID)))
 
     active_model = st.session_state["active_linear_model"]
     scenarios = get_educational_scenarios()
@@ -101,20 +106,28 @@ def render() -> None:
         with b_clr:
             if st.button("Clear Results", width="stretch", key="perf_clear_btn"):
                 clear_computed_results()
+                st.session_state["perf_cleared_explicitly"] = True
                 st.rerun()
 
-    if run_cmp:
+    # Auto-run comparison on initial page visit (unless user explicitly cleared)
+    should_auto_run = (
+        "last_comparison_results" not in st.session_state
+        and not st.session_state.get("perf_cleared_explicitly", False)
+        and bool(selected_keys)
+    )
+
+    if run_cmp or should_auto_run:
         if not selected_keys:
             st.warning("Select at least one algorithm to compare.")
         else:
-            with st.spinner("Running selected numerical solvers..."):
-                cmp_results = compare_algorithms(
-                    algorithm_keys=selected_keys,
-                    matrix_a=active_model.matrix_a,
-                    vector_b=active_model.vector_b,
-                    tol=tol,
-                    max_iterations=max_iter,
-                )
+            st.session_state["perf_cleared_explicitly"] = False
+            cmp_results = compare_algorithms(
+                algorithm_keys=selected_keys,
+                matrix_a=active_model.matrix_a,
+                vector_b=active_model.vector_b,
+                tol=tol,
+                max_iterations=max_iter,
+            )
             st.session_state["last_comparison_results"] = cmp_results
             st.session_state["last_comparison_vars"] = active_model.variables
             for res in cmp_results.values():
@@ -161,6 +174,13 @@ def render() -> None:
 
     render_divider()
 
+    # Helpful diagnostic banner if no solver could produce a solution (e.g. Inconsistent / Infinite)
+    if success_count == 0:
+        st.warning(
+            f"**No Unique Solution Exists ({cls.classification_label}):** {cls.explanation} "
+            "Switch to **0. Downtown Arterial Sector** or **1. Unique Solution** above to compare solved flows and convergence charts."
+        )
+
     # Reference solution for numerical difference check
     ref_solution = None
     ref_name = None
@@ -171,7 +191,6 @@ def render() -> None:
             ref_name = res.algorithm_name
             break
 
-    # Clean tabs for progressive disclosure of charts & tables
     tab_sum, tab_exec_res, tab_sol, tab_conv, tab_exp = st.tabs(
         [
             "Summary Table",
@@ -191,12 +210,20 @@ def render() -> None:
             if res.solution is not None and ref_solution is not None and len(res.solution) == len(ref_solution):
                 diff = float(np.linalg.norm(np.asarray(res.solution) - ref_solution, ord=np.inf))
                 diff_str = f"{diff:.3e}"
+
+            if spec.category == "Direct":
+                iter_cell = "Direct"
+            elif res.iterations is not None:
+                iter_cell = str(res.iterations)
+            else:
+                iter_cell = "Skipped"
+
             summary_rows.append(
                 {
                     "Algorithm": res.algorithm_name,
                     "Type": spec.category,
                     "Status": res.status,
-                    "Iterations": str(res.iterations) if res.iterations is not None else "Direct",
+                    "Iterations": iter_cell,
                     "Residual ||AX−B||₂": f"{res.residual_norm:.3e}" if res.residual_norm is not None else "—",
                     f"Diff vs {ref_name or 'Ref'}": diff_str,
                     "Time (ms)": f"{res.execution_time_ms:.3f}" if res.execution_time_ms is not None else "—",
@@ -263,7 +290,7 @@ def render() -> None:
                 st.plotly_chart(fig_res, width="stretch", key="perf_res_chart", config={"displayModeBar": False})
                 st.caption("Residual accuracy measures equation fit (||AX − B||₂), distinct from iterative convergence.")
             else:
-                st.info("No residual norms available for this system.")
+                st.info("No residual norms available because this system has no unique solution.")
 
     with tab_sol:
         solved_items = [(k, r) for k, r in results.items() if r.success and r.solution is not None]
@@ -334,7 +361,7 @@ def render() -> None:
                     else:
                         render_info_card(f"{res.algorithm_name} Convergence", res.convergence_reason)
         else:
-            st.info("Select Jacobi and/or Gauss-Seidel above to view iterative convergence behaviour.")
+            st.info("Iterative history is unavailable for inconsistent/singular systems or when Jacobi/Gauss-Seidel are unselected.")
 
     with tab_exp:
         exp1, exp2 = st.columns(2, gap="medium")

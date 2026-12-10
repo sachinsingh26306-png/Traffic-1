@@ -5,6 +5,7 @@ Sidebar navigation and dataset context controls for Traffic1 (Peach Atelier).
 from typing import List, Tuple
 import streamlit as st
 
+from components.ui_components import render_clean_html
 from data.sample_data import get_demo_networks
 
 
@@ -33,15 +34,14 @@ def render_sidebar() -> str:
         st.session_state["selected_network_id"] = next(iter(networks.keys()))
 
     with st.sidebar:
-        st.markdown(
+        render_clean_html(
             """
             <div class="t1-brand-box">
                 <div class="t1-brand-title">TRAFFIC1</div>
                 <div class="t1-brand-tag">Smart Traffic Flow Estimation Through Linear Algebra</div>
                 <span class="t1-phase-pill">Module 5 · Peach Atelier</span>
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         st.caption("NAVIGATION")
@@ -78,7 +78,7 @@ def render_sidebar() -> str:
         )
 
         active_net = networks[chosen_id]
-        st.markdown(
+        render_clean_html(
             f"""
             <div style="font-size:0.79rem; color:#755C50; line-height:1.55; padding:0.55rem 0.75rem; background:#FFFFFF; border:1px solid #EFE3DA; border-radius:10px; margin-top:0.35rem;">
                 <strong style="color:#49372F;">{active_net.num_intersections}</strong> intersections ·
@@ -86,8 +86,7 @@ def render_sidebar() -> str:
                 <strong style="color:#C9785B;">{active_net.num_unknown_flows}</strong> unknown flows ·
                 <strong style="color:#6E856D;">{active_net.num_measurements}</strong> measured
             </div>
-            """,
-            unsafe_allow_html=True,
+            """
         )
 
         st.markdown('<div class="t1-divider"></div>', unsafe_allow_html=True)

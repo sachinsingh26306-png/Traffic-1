@@ -31,16 +31,18 @@ from core.state import (
 )
 from core.validation import parse_matrix_text, parse_vector_text, validate_linear_system
 from data.sample_data import (
+    DEFAULT_NETWORK_ID,
     get_demo_networks,
     get_educational_matrix_model,
     get_educational_scenarios,
+    get_network_by_id,
 )
 
 
 def render() -> None:
     """Render the interactive Algorithm Solver page."""
     if "active_linear_model" not in st.session_state or st.session_state["active_linear_model"] is None:
-        set_active_model(get_educational_matrix_model())
+        set_active_model(build_network_conservation_system(get_network_by_id(DEFAULT_NETWORK_ID)))
 
     active_model = st.session_state["active_linear_model"]
     scenarios = get_educational_scenarios()
@@ -81,7 +83,7 @@ def render() -> None:
     c_rst, c_clr = st.columns(2, gap="medium")
     with c_rst:
         if st.button("Reset Matrix to Default", key="solver_reset_btn", width="stretch"):
-            set_active_model(get_educational_matrix_model())
+            set_active_model(build_network_conservation_system(get_network_by_id(DEFAULT_NETWORK_ID)))
             clear_computed_results()
             st.session_state["solver_preset_selector"] = "Keep Active System"
             st.rerun()

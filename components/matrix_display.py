@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 import streamlit as st
 
-from components.ui_components import render_badge, render_diagonal_dominance_panel
+from components.ui_components import render_badge, render_clean_html, render_diagonal_dominance_panel
 from core.diagnostics import (
     analyze_condition_number,
     analyze_diagonal_dominance,
@@ -43,7 +43,7 @@ def render_ax_equals_b(model: LinearSystemModel) -> None:
 
     # Feature 1: Rouché–Capelli 4-item horizontal strip + 1-line rule caption
     rc_badge = render_badge(rc.badge_label, rc.badge_tone)
-    st.markdown(
+    render_clean_html(
         f"""
         <div class="t1-status-strip">
             <span class="t1-status-item"><strong>rank(A):</strong> {rc.rank_a}</span>
@@ -52,17 +52,13 @@ def render_ax_equals_b(model: LinearSystemModel) -> None:
             <span class="t1-status-item"><strong>Type:</strong> {sys_kind}</span>
             <span class="t1-status-item">{rc_badge}</span>
         </div>
-        """,
-        unsafe_allow_html=True,
+        """
     )
     st.caption(rc.rule_caption)
 
     # Feature 2: Condition Number κ(A) & Stability Indicator
     cond_badge = render_badge(f"κ(A) = {cond.formatted_value} · {cond.stability_label}", cond.tone)
-    st.markdown(
-        f"<div style='margin: 0.25rem 0 0.35rem 0;'>{cond_badge}</div>",
-        unsafe_allow_html=True,
-    )
+    render_clean_html(f"<div style='margin: 0.25rem 0 0.35rem 0;'>{cond_badge}</div>")
     st.caption(cond.tooltip)
 
     # Feature 3: Diagonal Dominance Check (for Iterative Methods)

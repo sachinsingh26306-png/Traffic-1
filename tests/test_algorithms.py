@@ -135,10 +135,17 @@ class TestTraffic1Algorithms(unittest.TestCase):
         self.assertFalse(res_j_div.converged)
         self.assertEqual(res_j_div.status, "DIVERGED")
 
-    def test_all_six_educational_scenarios(self):
-        """Verify all 6 Module 5 scenarios validate and behave as documented."""
+    def test_all_educational_scenarios(self):
+        """Verify all 7 Module 5 scenarios validate and behave as documented."""
         scenarios = get_educational_scenarios()
-        self.assertEqual(len(scenarios), 6)
+        self.assertEqual(len(scenarios), 7)
+
+        # 0. Downtown 4x4 real-world solvable network (all 5 solvers succeed)
+        dt_m = scenarios["downtown_4x4"].model
+        for solver in (solve_gaussian_elimination, solve_gauss_jordan, solve_lu_decomposition, solve_jacobi, solve_gauss_seidel):
+            r0 = solver(dt_m.matrix_a, dt_m.vector_b)
+            self.assertTrue(r0.success, f"Downtown 4x4 failed for {r0.algorithm_name}: {r0.message}")
+            np.testing.assert_allclose(r0.solution, [250.0, 220.0, 240.0, 460.0], atol=1e-5)
 
         # 1. Unique
         r1 = solve_gaussian_elimination(scenarios["unique_measurement"].model.matrix_a, scenarios["unique_measurement"].model.vector_b)

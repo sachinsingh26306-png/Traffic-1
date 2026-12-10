@@ -130,6 +130,12 @@ p, li, span, label {
     border: 1px solid var(--peach-accent);
 }
 
+.t1-hero, .t1-card, .t1-kpi-card, .t1-status-strip, .t1-step-card {
+    box-sizing: border-box;
+    width: 100%;
+    overflow-wrap: break-word;
+}
+
 /* Top Header / Hero Card */
 .t1-hero {
     background: var(--bg-card);

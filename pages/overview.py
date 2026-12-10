@@ -21,12 +21,36 @@ def render() -> None:
     render_page_hero(
         eyebrow="TRAFFIC1 · SMART TRAFFIC FLOW ANALYTICS",
         title="Overview Dashboard",
-        subtitle="Explore a simulated road network, review its AX = B model, and jump directly to solving.",
+        subtitle="Explore a simulated road network, understand its real-world value, and solve AX = B.",
         dataset_label=network.name,
     )
 
     st.subheader("Network Summary")
     render_network_kpis(network)
+
+    render_divider()
+
+    # Real-World Traffic Relevance Strip
+    st.subheader("Why Linear Algebra Matters in Real-World Traffic")
+    w1, w2, w3 = st.columns(3, gap="medium")
+    with w1:
+        render_info_card(
+            "1. Reduce Sensor Hardware Cost",
+            "Cities cannot install counters on every street. Placing counters on 6 links lets engineers compute the 4 unmonitored roads mathematically.",
+            min_height=135,
+        )
+    with w2:
+        render_info_card(
+            "2. Estimate Missing Volumes",
+            "Conservation at intersections (Cars In = Cars Out) builds AX = B so numerical solvers recover hourly traffic on unmonitored streets & ramps.",
+            min_height=135,
+        )
+    with w3:
+        render_info_card(
+            "3. Spot Faulty Sensors & Load",
+            "An inconsistent system flags broken counters in the field, while high estimated volumes identify bottlenecks for signal timing.",
+            min_height=135,
+        )
 
     render_divider()
 
@@ -58,14 +82,13 @@ def render() -> None:
                     "Flow / Var": f"{seg.measured_flow:g} {seg.unit}" if seg.is_known else (seg.flow_variable or "?"),
                 }
             )
-        st.dataframe(pd.DataFrame(flow_rows), width="stretch", hide_index=True, height=270)
+        st.dataframe(pd.DataFrame(flow_rows), width="stretch", hide_index=True, height=280)
 
         render_info_card(
-            "Flow Conservation Principle",
-            "At each intersection, Incoming Flow = Outgoing Flow links known counts (B) to unknown corridor flows (X).",
+            "Active Model Readiness",
+            f"Derived {conservation_model.num_equations} × {conservation_model.num_unknowns} system ({conservation_model.system_type_label}) ready for solver evaluation.",
         )
 
-    # Progressive Disclosure for Mathematical Model Preview
     with st.expander(
         f"Mathematical Model Preview: {conservation_model.num_equations} × {conservation_model.num_unknowns} ({conservation_model.system_type_label})",
         expanded=False,
