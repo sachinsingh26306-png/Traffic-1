@@ -101,7 +101,7 @@ def build_network_figure(
 
             # Use larger horizontal offset when edge is vertical so pill clears the line completely
             is_vertical = abs(dx) < abs(dy) * 0.5
-            base_off = 0.52 if is_vertical else 0.34
+            base_off = -0.58 if is_vertical else 0.36
             offset = base_off * (0.9 if compact else 1.0)
 
             lx = mx + nx * offset
@@ -260,8 +260,8 @@ def build_network_figure(
     fig.update_layout(
         paper_bgcolor="rgba(255,255,255,0)",
         plot_bgcolor="#FFFDFB",
-        height=400 if compact else 560,
-        margin=dict(l=16, r=16, t=46, b=16),
+        height=420 if compact else 570,
+        margin=dict(l=16, r=16, t=42, b=64),
         dragmode="pan",
         hovermode="closest",
         annotations=annotations,
@@ -281,10 +281,10 @@ def build_network_figure(
         ),
         legend=dict(
             orientation="h",
-            yanchor="bottom",
-            y=1.02,
-            xanchor="left",
-            x=0.0,
+            yanchor="top",
+            y=-0.03,
+            xanchor="center",
+            x=0.5,
             font=dict(color="#49372F", size=11, family="Inter, sans-serif"),
             bgcolor="#FBF1E9",
             bordercolor="#EFE3DA",
